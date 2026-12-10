@@ -11,18 +11,24 @@ on:
 jobs:
   raku:
     strategy:
+      fail-fast: false
       matrix:
         os:
           - macos-latest
         raku-version:
           - 'latest'
+        implementation:
+          - rakudo
+          - rakupp
+          - mutsu
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
-      - uses: Raku/setup-raku@v1
+      - uses: dontlaugh/setup-raku@new-implementations
         with:
           raku-version: ${{ matrix.raku-version }}
+          implementation: ${{ matrix.implementation }}
       - name: Install Dependencies
-        run: zef install --/test --test-depends --deps-only .
+        run: raku run-tests --deps-only
       - name: Run Special Tests
         run: raku run-tests -i
